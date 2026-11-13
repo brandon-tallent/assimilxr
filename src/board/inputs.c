@@ -3,7 +3,8 @@
  * Two 12-input ADCs convert the 24 CV inputs, one on each McSPI link:
  * McSPI0 reads channels 1-4, McSPI1 channels 5-8. At start each ADC gets
  * six setup words and a 16-step conversion sequence; from then on every
- * 16-bit frame returns the conversion of the step before. Each audio
+ * 16-bit frame returns its own step's conversion, the first frame step 0
+ * (as the stock firmware's ring layout assumes). Each audio
  * block takes the replies from each link's receive FIFO and queues frames
  * to keep 8 in flight (a link stalls with 16), so a sequence takes two
  * blocks. The sequence
@@ -195,7 +196,7 @@ void inputs_init(void)
     for (unsigned l = 0; l < LINKS; ++l) link_setup(links[l]);
     for (unsigned l = 0; l < LINKS; ++l) {
         HWREG(links[l] + MCSPI_CHCTRL(0)) = MCSPI_CH0CTRL_EN;
-        step[l] = SEQUENCE_STEPS - 1;   /* the first reply has no conversion before it */
+        step[l] = 0;    /* the first reply is step 0's conversion */
         send_frames(l);
     }
 }
